@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="p-5 mb-4 bg-white rounded-3 border">
+  <h1 class="display-6">Crowdsourcing Societal Challenges</h1>
+  <p class="lead">Report a local problem with a photo and a map pin. The portal checks the evidence,
+  ranks the problem, and connects it to universities and industry partners who can solve it.</p>
+  {% if not user.is_authenticated %}
+    <a class="btn btn-primary" href="/accounts/register/">Create an account</a>
+    <a class="btn btn-outline-primary" href="{% url 'login' %}">Login</a>
+  {% else %}
+    <p>Signed in as <b>{{ user.username }}</b> ({{ user.get_role_display }}).</p>
+  {% endif %}
+</div>
+<div class="row text-center">
+  <div class="col-md-3"><b>1. Report</b><br>photo, location, details</div>
+  <div class="col-md-3"><b>2. Verify</b><br>image authenticity check</div>
+  <div class="col-md-3"><b>3. Solve</b><br>university teams and proposals</div>
+  <div class="col-md-3"><b>4. Deploy</b><br>industry pilot and tracking</div>
+</div>
+{% endblock %}
