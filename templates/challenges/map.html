@@ -1,0 +1,50 @@
+
+{% extends "base.html" %}
+
+{% block title %}Challenge map{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+{% endblock %}
+
+{% block content %}
+<h2>Challenges on the map</h2>
+<div id="all-map" style="height:520px" class="border rounded"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+  const map = L.map("all-map").setView([12.97, 77.59], 10);
+
+ L.tileLayer(
+  "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
+  {
+    maxZoom: 19,
+    subdomains: "abc",
+    attribution: "&copy; OpenStreetMap contributors, Tiles by HOT"
+  }
+).addTo(map);
+
+  fetch("{% url 'map_data' %}")
+    .then(r => r.json())
+    .then(data => {
+      const pts = [];
+
+      data.challenges.forEach(c => {
+        L.marker([c.lat, c.lng]).addTo(map).bindPopup(
+          "<b>" + c.title + "</b><br>" +
+          c.category + " | " + c.status + "<br>Priority " +
+          c.priority
+        );
+
+        pts.push([c.lat, c.lng]);
+      });
+
+      if (pts.length) {
+        map.fitBounds(pts, { padding: [30, 30], maxZoom: 14 });
+      }
+    });
+</script>
+{% endblock %}

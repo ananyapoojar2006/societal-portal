@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Report a challenge{% endblock %}
+{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{%
+    endblock %}
+{% block content %}
+<h2>Report a challenge</h2>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+  {{ form.as_p }}
+  <p><b>Click the map to mark the exact place of the problem.</b></p>
+  <div id="pick-map" style="height:340px" class="mb-3 border rounded"></div>
+  <button class="btn btn-primary">Submit challenge</button>
+</form>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const map = L.map("pick-map").setView([12.97, 77.59], 11);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {maxZoom: 19, attribution: "&copy; OpenStreetMap contributors"}).addTo(map);
+  let marker = null;
+  function setPoint(lat, lng) {
+    if (marker) { marker.setLatLng([lat, lng]); } else { marker = L.marker([lat, lng]).addTo(map); }
+    document.getElementById("id_latitude").value = lat.toFixed(6);
+    document.getElementById("id_longitude").value = lng.toFixed(6);
+  }
+  map.on("click", e => setPoint(e.latlng.lat, e.latlng.lng));
+</script>
+{% endblock %}

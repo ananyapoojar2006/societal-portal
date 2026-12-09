@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ c.title }}{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-md-7">
+    <h2>{{ c.title }}</h2>
+    <p>
+      <span class="badge bg-primary">{{ c.get_status_display }}</span>
+      <span class="badge bg-info text-dark">{{ c.get_category_display|default:"Uncategorised"
+          }}</span>
+      <span class="badge bg-dark">Priority {{ c.priority_score|floatformat:0 }}</span>
+    </p>
+    <p>{{ c.description|linebreaks }}</p>
+    <p class="text-muted">{{ c.district }} | reported by {{ c.submitted_by.username }}
+       on {{ c.created_at|date:"d M Y H:i" }}</p>
+  </div>
+  <div class="col-md-5">
+    {% for ev in c.evidence.all %}
+      <img src="{{ ev.image.url }}" class="img-fluid rounded border mb-2" alt="Evidence photo">
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
