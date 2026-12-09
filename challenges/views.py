@@ -1,3 +1,4 @@
+from routing.services import process_challenge
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -13,7 +14,9 @@ def challenge_create(request):
     if request.method == "POST" and form.is_valid():
         challenge = form.save(commit=False)
         challenge.submitted_by = request.user
-        challenge.save()
+        challenge.save() 
+        process_challenge(challenge)
+
         Evidence.objects.create(challenge=challenge, image=form.cleaned_data["image"])
         messages.success(request, "Your challenge was submitted.")
         return redirect("challenge_detail", pk=challenge.pk)
