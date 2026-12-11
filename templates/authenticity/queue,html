@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Evidence moderation{% endblock %}
+{% block content %}
+<h2>Evidence moderation queue</h2>
+<p class="text-muted">Lowest trust scores first. Approve releases the challenge to routing; reject
+    closes it.</p>
+{% for ev in items %}
+<div class="card mb-3"><div class="row g-0">
+  <div class="col-md-4"><img src="{{ ev.image.url }}" class="img-fluid rounded-start"
+      alt="Evidence"></div>
+  <div class="col-md-8"><div class="card-body">
+    <h5><a href="{% url 'challenge_detail' ev.challenge.pk %}">{{ ev.challenge.title }}</a></h5>
+    <p>Trust score <b>{{ ev.trust_score }}/100</b>
+      <span class="badge {% if ev.verdict == 'suspicious' %}bg-danger{% else %}bg-warning
+          text-dark{% endif %}">
+        {{ ev.get_verdict_display }}</span></p>
+    <ul>{% for r in ev.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+    <p>Reported place:
+      <a target="_blank" rel="noopener"
+         href="https://www.openstreetmap.org/?mlat={{ ev.challenge.latitude|stringformat:'.6f'
+             }}&amp;mlon={{ ev.challenge.longitude|stringformat:'.6f' }}#map=16/{{
+             ev.challenge.latitude|stringformat:'.6f' }}/{{
+             ev.challenge.longitude|stringformat:'.6f' }}">open on map</a></p>
+    <form method="post" action="{% url 'moderate' ev.pk %}">{% csrf_token %}
+      <button name="decision" value="approve" class="btn btn-success btn-sm">Approve</button>
+      <button name="decision" value="reject" class="btn btn-danger btn-sm">Reject</button>
+    </form>
+  </div></div>
+</div></div>
+{% empty %}<p>No evidence is waiting for review.</p>
+{% endfor %}
+{% endblock %}

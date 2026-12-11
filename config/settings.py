@@ -147,3 +147,8 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 DEFAULT_FROM_EMAIL = "portal@societal-portal.local"
 DATA_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024
+
+# Image authenticity: set USE_AI_DETECTOR = True only after installing transformers and torch
+USE_AI_DETECTOR = False
+
+AI_MODEL_ID = ""  # name of the Hugging Face model you chose

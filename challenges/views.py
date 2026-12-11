@@ -8,17 +8,28 @@ from accounts.decorators import role_required
 from .forms import ChallengeForm
 from .models import Challenge, Evidence
 from .permissions import can_view
+from authenticity.services import analyse
 @role_required("citizen", "local_body")
 def challenge_create(request):
     form = ChallengeForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
         challenge = form.save(commit=False)
         challenge.submitted_by = request.user
-        challenge.save() 
+        challenge.save()
         process_challenge(challenge)
-
-        Evidence.objects.create(challenge=challenge, image=form.cleaned_data["image"])
-        messages.success(request, "Your challenge was submitted.")
+        evidence = Evidence.objects.create(
+            challenge=challenge,
+            image=form.cleaned_data["image"],
+            client_lat=form.cleaned_data.get("client_lat"),
+            client_lon=form.cleaned_data.get("client_lon"),
+        )
+        analyse(evidence, challenge.latitude, challenge.longitude)
+        if evidence.verdict != "verified":
+            challenge.status = "review"          # held until a moderator decides
+            challenge.save(update_fields=["status"])
+            messages.warning(request, "Your photo needs a quick manual check. We will update yousoon.")
+        else:
+            messages.success(request, "Your challenge was submitted and the photo was verified.")
         return redirect("challenge_detail", pk=challenge.pk)
     return render(request, "challenges/form.html", {"form": form})
 @login_required

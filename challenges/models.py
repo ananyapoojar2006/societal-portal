@@ -29,8 +29,20 @@ class Challenge(models.Model):
     def __str__(self):
         return f"#{self.pk} {self.title}"
 class Evidence(models.Model):
+    VERDICTS = [("verified", "Verified"), ("review", "Needs review"), ("suspicious", "Suspicious")]
     challenge = models.ForeignKey(Challenge, on_delete=models.CASCADE, related_name="evidence")
     image = models.ImageField(upload_to="evidence/%Y/%m/")
+    sha256 = models.CharField(max_length=64, blank=True, default="", db_index=True)
+    phash = models.CharField(max_length=16, blank=True, default="")
+    client_lat = models.FloatField(null=True, blank=True)     # browser GPS at upload time
+    client_lon = models.FloatField(null=True, blank=True)
+    trust_score = models.IntegerField(default=0)
+    verdict = models.CharField(max_length=12, choices=VERDICTS, default="review")
+    reasons = models.JSONField(default=list, blank=True)
+    moderated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+            related_name="+")
+    moderated_at = models.DateTimeField(null=True, blank=True)
     uploaded_at = models.DateTimeField(auto_now_add=True)
     def __str__(self):
-        return f"Evidence for #{self.challenge_id}"
+        return f"Evidence for #{self.challenge_id} ({self.verdict}, {self.trust_score})"

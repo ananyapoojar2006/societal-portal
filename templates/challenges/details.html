@@ -15,8 +15,15 @@
        on {{ c.created_at|date:"d M Y H:i" }}</p>
   </div>
   <div class="col-md-5">
-    {% for ev in c.evidence.all %}
+      {% for ev in c.evidence.all %}
       <img src="{{ ev.image.url }}" class="img-fluid rounded border mb-2" alt="Evidence photo">
+      <p>Photo check:
+        <span class="badge {% if ev.verdict == 'verified' %}bg-success{% elif ev.verdict ==
+            'review' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+          {{ ev.get_verdict_display }} ({{ ev.trust_score }}/100)</span></p>
+      {% if user.role == "admin" %}
+        <ul class="small">{% for r in ev.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+      {% endif %}
     {% endfor %}
   </div>
 </div>

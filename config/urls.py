@@ -9,5 +9,6 @@ urlpatterns = [
     path("accounts/", include("django.contrib.auth.urls")),
     path("challenges/", include("challenges.urls")),
     path("", TemplateView.as_view(template_name="home.html"), name="home"),
+    path("moderation/", include("authenticity.urls")),
     # later weeks add their include(...) lines here
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
