@@ -21,6 +21,9 @@ class Challenge(models.Model):
     status = models.CharField(max_length=20, choices=STATUSES, default="submitted")
     duplicate_of = models.ForeignKey(
         "self", null=True, blank=True, on_delete=models.SET_NULL, related_name="duplicates")
+    assigned_university = models.ForeignKey(
+        "universities.University", null=True, blank=True,
+        on_delete=models.SET_NULL, related_name="challenges")
     submitted_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="challenges")
     created_at = models.DateTimeField(auto_now_add=True)
