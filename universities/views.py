@@ -6,6 +6,7 @@ from accounts.decorators import role_required
 from challenges.models import Challenge
 from .forms import ProposalForm, TeamForm
 from .models import Proposal, Team
+from lifecycle.services import change_status
 def _my_university(user):
     return getattr(user, "university", None)
 @role_required("university")
@@ -59,8 +60,12 @@ def proposal_decide(request, pk):
     if request.POST.get("decision") == "approve":
         proposal.status = "approved"
         if challenge.status == "routed":
-            challenge.status = "in_progress"
-            challenge.save(update_fields=["status"])
+            change_status(
+    challenge,
+    "in_progress",
+    request.user,
+    "Proposal approved"
+)
         messages.success(request, "Proposal approved.")
     else:
         proposal.status = "returned"

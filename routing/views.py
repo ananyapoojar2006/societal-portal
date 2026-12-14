@@ -5,6 +5,7 @@ from accounts.decorators import role_required
 from challenges.models import Challenge
 from universities.models import University
 from .matchers import suggest_universities
+from lifecycle.services import change_status
 @role_required("admin")
 def queue(request):
     waiting = Challenge.objects.filter(
@@ -18,7 +19,7 @@ def assign(request, pk):
     challenge = get_object_or_404(Challenge, pk=pk)
     university = get_object_or_404(University, pk=request.POST.get("university"))
     challenge.assigned_university = university
-    challenge.status = "routed"
-    challenge.save(update_fields=["assigned_university", "status"])
+    challenge.save(update_fields=["assigned_university"])
+    change_status(challenge, "routed", request.user, f"Routed to {university.name}")
     messages.success(request, f"Challenge #{challenge.pk} routed to {university.name}.")
     return redirect("routing_queue")

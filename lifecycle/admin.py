@@ -1,3 +1,4 @@
 from django.contrib import admin
-
-# Register your models here.
+from .models import Milestone, StatusLog
+admin.site.register(Milestone)
+admin.site.register(StatusLog)

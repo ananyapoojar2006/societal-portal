@@ -9,6 +9,9 @@ from .forms import ChallengeForm
 from .models import Challenge, Evidence
 from .permissions import can_view
 from authenticity.services import analyse
+from lifecycle.services import change_status, start_log
+# imports to add at the top
+
 @role_required("citizen", "local_body")
 def challenge_create(request):
     form = ChallengeForm(request.POST or None, request.FILES or None)
@@ -16,6 +19,7 @@ def challenge_create(request):
         challenge = form.save(commit=False)
         challenge.submitted_by = request.user
         challenge.save()
+        start_log(challenge, request.user)
         process_challenge(challenge)
         evidence = Evidence.objects.create(
             challenge=challenge,
@@ -25,8 +29,7 @@ def challenge_create(request):
         )
         analyse(evidence, challenge.latitude, challenge.longitude)
         if evidence.verdict != "verified":
-            challenge.status = "review"          # held until a moderator decides
-            challenge.save(update_fields=["status"])
+            change_status(challenge, "review", request.user,f"Photo check: {evidence.get_verdict_display()}({evidence.trust_score}/100)")
             messages.warning(request, "Your photo needs a quick manual check. We will update yousoon.")
         else:
             messages.success(request, "Your challenge was submitted and the photo was verified.")

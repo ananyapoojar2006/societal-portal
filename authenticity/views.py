@@ -4,6 +4,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from accounts.decorators import role_required
 from challenges.models import Evidence
+from lifecycle.services import change_status
 @role_required("admin")
 def queue(request):
     items = (Evidence.objects.filter(verdict__in=["review", "suspicious"],
@@ -18,14 +19,14 @@ def decide(request, pk):
     if request.POST.get("decision") == "approve":
         evidence.verdict = "verified"
         if challenge.status == "review":
-            challenge.status = "submitted"
+            change_status(challenge, "submitted", request.user, "Evidence approved by moderator")
         messages.success(request, f"Challenge #{challenge.pk} approved.")
     else:
         evidence.verdict = "suspicious"
-        challenge.status = "rejected"
+        if challenge.status in ("submitted", "review"):
+            change_status(challenge, "rejected", request.user, "Evidence rejected by moderator")
         messages.info(request, f"Challenge #{challenge.pk} rejected.")
     evidence.moderated_by = request.user
     evidence.moderated_at = timezone.now()
     evidence.save()
-    challenge.save(update_fields=["status"])
     return redirect("moderation_queue")
