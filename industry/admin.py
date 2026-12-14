@@ -1,3 +1,6 @@
 from django.contrib import admin
-
-# Register your models here.
+from .models import Offer, Partner
+@admin.register(Partner)
+class PartnerAdmin(admin.ModelAdmin):
+    list_display = ("org_name", "partner_type", "user")
+admin.site.register(Offer)

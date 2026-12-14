@@ -10,7 +10,8 @@ urlpatterns = [
     path("challenges/", include("challenges.urls")),
     path("", TemplateView.as_view(template_name="home.html"), name="home"),
     path("moderation/", include("authenticity.urls")),
-      path("routing/", include("routing.urls")),
+    path("routing/", include("routing.urls")),
     path("universities/", include("universities.urls")),
+    path("industry/", include("industry.urls")),
     # later weeks add their include(...) lines here
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

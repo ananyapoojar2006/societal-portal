@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Proposal review{% endblock %}
+{% block content %}
+<h2>Proposals waiting for approval</h2>
+{% for p in items %}
+<div class="card mb-3"><div class="card-body">
+  <h5>{{ p.title }}</h5>
+  <p class="text-muted">For challenge
+    <a href="{% url 'challenge_detail' p.team.challenge.pk %}">{{ p.team.challenge.title }}</a>
+    | {{ p.team.university }} | team {{ p.team.name }} | mentor {{ p.team.mentor }}</p>
+  <p>{{ p.approach|linebreaksbr }}</p>
+  <p><b>Timeline:</b> {{ p.timeline }} &nbsp; <b>Budget:</b> Rs {{ p.budget }}</p>
+  <form method="post" action="{% url 'proposal_decide' p.pk %}">{% csrf_token %}
+    <textarea name="comment" rows="2" placeholder="Comment for the team (optional)"></textarea>
+    <div class="mt-2">
+      <button name="decision" value="approve" class="btn btn-success btn-sm">Approve</button>
+      <button name="decision" value="return" class="btn btn-warning btn-sm">Return</button>
+    </div>
+  </form>
+</div></div>
+{% empty %}<p>No proposals are waiting.</p>
+{% endfor %}
+{% endblock %}

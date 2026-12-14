@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Approved proposals{% endblock %}
+{% block content %}
+<h2>Approved proposals open for support</h2>
+{% for p in proposals %}
+<div class="card mb-3"><div class="card-body">
+  <h5>{{ p.title }}</h5>
+  <p class="text-muted">Challenge: {{ p.team.challenge.title }} ({{
+      p.team.challenge.get_category_display }},
+    {{ p.team.challenge.district }}) | {{ p.team.university }}</p>
+  <p>{{ p.approach|truncatewords:60 }}</p>
+  <p><b>Timeline:</b> {{ p.timeline }} &nbsp; <b>Budget needed:</b> Rs {{ p.budget }}</p>
+  <a class="btn btn-primary btn-sm" href="{% url 'offer_create' p.pk %}">Make an offer</a>
+</div></div>
+{% empty %}<p>No approved proposals yet.</p>
+{% endfor %}
+{% endblock %}

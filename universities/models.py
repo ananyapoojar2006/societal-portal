@@ -15,3 +15,25 @@ class University(models.Model):
         ordering = ["name"]
     def __str__(self):
         return self.name
+class Team(models.Model):
+    challenge = models.ForeignKey("challenges.Challenge", on_delete=models.CASCADE,
+    related_name="teams")
+    university = models.ForeignKey(University, on_delete=models.CASCADE, related_name="teams")
+    name = models.CharField(max_length=120)
+    mentor = models.CharField(max_length=120, help_text="Faculty mentor")
+    members = models.TextField(help_text="One student per line, with branch")
+    created_at = models.DateTimeField(auto_now_add=True)
+    def __str__(self):
+        return f"{self.name} ({self.university})"
+class Proposal(models.Model):
+    STATUS = [("submitted", "Submitted"), ("approved", "Approved"), ("returned", "Returned")]
+    team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="proposals")
+    title = models.CharField(max_length=200)
+    approach = models.TextField()
+    timeline = models.CharField(max_length=200, help_text="e.g. 8 weeks")
+    budget = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    status = models.CharField(max_length=12, choices=STATUS, default="submitted")
+    comment = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    def __str__(self):
+        return self.title

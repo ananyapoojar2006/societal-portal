@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}My offers{% endblock %}
+{% block content %}
+<h2>My offers</h2>
+<table class="table bg-white">
+  <tr><th>Proposal</th><th>Type</th><th>Amount</th><th>Status</th></tr>
+  {% for o in offers %}
+  <tr>
+    <td>{{ o.proposal.title }}</td><td>{{ o.get_kind_display }}</td>
+    <td>{% if o.amount %}Rs {{ o.amount }}{% else %}-{% endif %}</td>
+    <td>{{ o.get_status_display }}</td>
+  </tr>
+  {% empty %}<tr><td colspan="4">No offers yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}
