@@ -6,6 +6,8 @@ from accounts.decorators import role_required
 from universities.models import Proposal
 from .forms import OfferForm
 from .models import Offer
+from django.urls import reverse
+from notifications.services import notify
 def _partner(user):
     return getattr(user, "partner", None)
 @role_required("industry")
@@ -25,6 +27,8 @@ def offer_create(request, proposal_id):
         offer = form.save(commit=False)
         offer.proposal, offer.partner = proposal, partner
         offer.save()
+        notify(proposal.team.university.coordinator, f"New {offer.get_kind_display().lower()} offer from {partner.org_name} for '{proposal.title}'.",
+               reverse("university_dashboard"))
         messages.success(request, "Your offer was sent to the university team.")
         return redirect("my_offers")
     return render(request, "industry/form.html", {"form": form, "proposal": proposal})
@@ -43,5 +47,6 @@ def offer_decide(request, pk):
     if offer.status == "offered":
         offer.status = "accepted" if request.POST.get("decision") == "accept" else "declined"
         offer.save()
+        notify(offer.partner.user, f"Your offer for '{offer.proposal.title}' was {offer.status}.",reverse("my_offers"))
         messages.success(request, f"Offer {offer.status}.")
     return redirect("university_dashboard")

@@ -10,6 +10,8 @@ from .models import Challenge, Evidence
 from .permissions import can_view
 from authenticity.services import analyse
 from lifecycle.services import change_status, start_log
+from django.urls import reverse
+from notifications.services import notify_role
 # imports to add at the top
 
 @role_required("citizen", "local_body")
@@ -30,6 +32,7 @@ def challenge_create(request):
         analyse(evidence, challenge.latitude, challenge.longitude)
         if evidence.verdict != "verified":
             change_status(challenge, "review", request.user,f"Photo check: {evidence.get_verdict_display()}({evidence.trust_score}/100)")
+            notify_role("admin", f"Evidence flagged on challenge #{challenge.pk}: {challenge.title}", reverse("moderation_queue"))
             messages.warning(request, "Your photo needs a quick manual check. We will update yousoon.")
         else:
             messages.success(request, "Your challenge was submitted and the photo was verified.")

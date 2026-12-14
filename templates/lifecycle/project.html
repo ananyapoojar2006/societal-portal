@@ -51,12 +51,29 @@
   <div class="col-md-5">
     <h5>Status timeline</h5>
     <ul class="list-group">
-      {% for entry in log %}
-      <li class="list-group-item">
-        <b>{{ entry.from_status|default:"new" }} &rarr; {{ entry.to_status }}</b><br>
-        <span class="small text-muted">{{ entry.changed_at|date:"d M Y H:i" }}
-          by {{ entry.changed_by.username|default:"system" }}</span>
-        {% if entry.note %}<div class="small">{{ entry.note }}</div>{% endif %}
+        <h5 class="mt-4">Intellectual property</h5>
+    <ul class="list-group mb-2">
+      {% for ip in c.ip_records.all %}
+        <li class="list-group-item">{{ ip.get_kind_display }}: <b>{{ ip.title }}</b>
+          {% if ip.reference_no %}<span class="small text-muted">({{ ip.reference_no }})</span>{%
+              endif %}</li>
+      {% empty %}<li class="list-group-item text-muted">None recorded</li>
+      {% endfor %}
+    </ul>
+    {% if manage %}
+    <form method="post" action="{% url 'ip_add' c.pk %}">{% csrf_token %}
+      {{ ip_form.as_p }}<button class="btn btn-sm btn-outline-primary">Add IP record</button>
+    </form>
+    {% endif %}
+    <h5 class="mt-4">Impact and implementation status</h5>
+    {% if c.outcome %}
+      <p><b>{{ c.outcome.beneficiaries }}</b> people benefit.<br>{{ c.outcome.summary }}</p>
+    {% endif %}
+    {% if manage %}
+    <form method="post" action="{% url 'outcome_save' c.pk %}">{% csrf_token %}
+      {{ outcome_form.as_p }}<button class="btn btn-sm btn-outline-primary">Save outcome</button>
+    </form>
+    {% endif %}{% endif %}
       </li>
       {% endfor %}
     </ul>

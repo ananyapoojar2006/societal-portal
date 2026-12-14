@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Alerts{% endblock %}
+{% block content %}
+<h2>Alerts</h2>
+<ul class="list-group">
+  {% for n in items %}
+  <li class="list-group-item {% if not n.is_read %}fw-bold{% endif %}">
+    {% if n.link %}<a href="{{ n.link }}">{{ n.message }}</a>{% else %}{{ n.message }}{% endif %}
+    <span class="small text-muted float-end">{{ n.created_at|date:"d M H:i" }}</span>
+  </li>
+  {% empty %}<li class="list-group-item">No alerts yet.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

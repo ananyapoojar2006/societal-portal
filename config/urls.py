@@ -13,6 +13,8 @@ urlpatterns = [
     path("routing/", include("routing.urls")),
     path("universities/", include("universities.urls")),
     path("industry/", include("industry.urls")),
-     path("projects/", include("lifecycle.urls")),
+    path("projects/", include("lifecycle.urls")),
+    path("notifications/", include("notifications.urls")),
+
     # later weeks add their include(...) lines here
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

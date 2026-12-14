@@ -7,6 +7,8 @@ from challenges.models import Challenge
 from .forms import ProposalForm, TeamForm
 from .models import Proposal, Team
 from lifecycle.services import change_status
+from django.urls import reverse
+from notifications.services import notify
 def _my_university(user):
     return getattr(user, "university", None)
 @role_required("university")
@@ -72,4 +74,6 @@ def proposal_decide(request, pk):
         messages.info(request, "Proposal returned with comment.")
     proposal.comment = request.POST.get("comment", "")
     proposal.save()
+    notify(proposal.team.university.coordinator, f"Your proposal '{proposal.title}' was {proposal.get_status_display().lower()}.",
+           reverse("university_dashboard"))
     return redirect("proposals_review")

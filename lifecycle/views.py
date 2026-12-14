@@ -4,11 +4,13 @@ from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+
 from challenges.models import Challenge
 from challenges.permissions import can_view
 from industry.models import Offer
-from .forms import MilestoneDoneForm, MilestoneForm
-from .models import Milestone
+
+from .forms import IPRecordForm, MilestoneDoneForm, MilestoneForm, OutcomeForm
+from .models import Milestone, Outcome
 from .services import change_status
 def can_manage(user, challenge):
     """Admin, or the coordinator of the university the challenge is assigned to."""
@@ -31,8 +33,10 @@ def advance_options(user, challenge):
 @login_required
 def project(request, pk):
     challenge = get_object_or_404(Challenge, pk=pk)
+
     if not can_view(request.user, challenge):
         raise PermissionDenied
+
     return render(request, "lifecycle/project.html", {
         "c": challenge,
         "milestones": challenge.milestones.all(),
@@ -41,6 +45,12 @@ def project(request, pk):
         "options": advance_options(request.user, challenge),
         "milestone_form": MilestoneForm(),
         "done_form": MilestoneDoneForm(),
+
+        # New forms
+        "ip_form": IPRecordForm(),
+        "outcome_form": OutcomeForm(
+            instance=getattr(challenge, "outcome", None)
+        ),
     })
 @login_required
 @require_POST
@@ -56,6 +66,37 @@ def milestone_add(request, pk):
         messages.success(request, "Milestone added.")
     else:
         messages.error(request, "Please enter a title and a valid due date.")
+    return redirect("project", pk=pk)
+@login_required
+@require_POST
+def ip_add(request, pk):
+    challenge = get_object_or_404(Challenge, pk=pk)
+    if not can_manage(request.user, challenge):
+        raise PermissionDenied
+    form = IPRecordForm(request.POST)
+    if form.is_valid():
+        record = form.save(commit=False)
+        record.challenge = challenge
+        record.save()
+        messages.success(request, "IP record added.")
+    else:
+        messages.error(request, "Please check the IP record fields.")
+    return redirect("project", pk=pk)
+@login_required
+@require_POST
+def outcome_save(request, pk):
+    challenge = get_object_or_404(Challenge, pk=pk)
+    if not can_manage(request.user, challenge):
+        raise PermissionDenied
+    instance = Outcome.objects.filter(challenge=challenge).first()
+    form = OutcomeForm(request.POST, instance=instance)
+    if form.is_valid():
+        outcome = form.save(commit=False)
+        outcome.challenge = challenge
+        outcome.save()
+        messages.success(request, "Impact outcome saved.")
+    else:
+        messages.error(request, "Please check the outcome fields.")
     return redirect("project", pk=pk)
 @login_required
 @require_POST

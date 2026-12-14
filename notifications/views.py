@@ -1,3 +1,7 @@
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
-
-# Create your views here.
+@login_required
+def inbox(request):
+    items = list(request.user.notifications.all()[:50])
+    request.user.notifications.filter(is_read=False).update(is_read=True)
+    return render(request, "notifications/inbox.html", {"items": items})

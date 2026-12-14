@@ -6,6 +6,8 @@ from challenges.models import Challenge
 from universities.models import University
 from .matchers import suggest_universities
 from lifecycle.services import change_status
+from django.urls import reverse
+from notifications.services import notify
 @role_required("admin")
 def queue(request):
     waiting = Challenge.objects.filter(
@@ -22,4 +24,7 @@ def assign(request, pk):
     challenge.save(update_fields=["assigned_university"])
     change_status(challenge, "routed", request.user, f"Routed to {university.name}")
     messages.success(request, f"Challenge #{challenge.pk} routed to {university.name}.")
+    link = reverse("challenge_detail", args=[challenge.pk])
+    notify(challenge.submitted_by, f"Your challenge '{challenge.title}' was routed to{university.name}.", link)
+    notify(university.coordinator, f"New challenge assigned: {challenge.title}", link)
     return redirect("routing_queue")
