@@ -34,17 +34,20 @@
 
       data.challenges.forEach(c => {
         L.marker([c.lat, c.lng]).addTo(map).bindPopup(
-          "<b>" + c.title + "</b><br>" +
-          c.category + " | " + c.status + "<br>Priority " +
-          c.priority
-        );
-
-        pts.push([c.lat, c.lng]);
-      });
-
-      if (pts.length) {
-        map.fitBounds(pts, { padding: [30, 30], maxZoom: 14 });
-      }
+          function esc(s) {
+    const d = document.createElement("div");
+    d.textContent = s;
+    return d.innerHTML;
+  }
+  fetch("{% url 'map_data' %}").then(r => r.json()).then(data => {
+    const pts = [];
+    data.challenges.forEach(c => {
+      L.marker([c.lat, c.lng]).addTo(map).bindPopup(
+        "<b>" + esc(c.title) + "</b><br>" + esc(c.category) + " | " + esc(c.status) +
+        "<br>Priority " + c.priority);
+      pts.push([c.lat, c.lng]);
     });
+    if (pts.length) map.fitBounds(pts, {padding: [30, 30], maxZoom: 14});
+  });
 </script>
 {% endblock %}

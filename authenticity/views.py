@@ -32,6 +32,8 @@ def decide(request, pk):
     evidence.moderated_at = timezone.now()
     evidence.save()
     verdict_word = "approved" if evidence.verdict == "verified" else "rejected"
-    notify(challenge.submitted_by, f"Your challenge '{challenge.title}' was {verdict_word} afterphoto review.",
-           reverse("challenge_detail", args=[challenge.pk]))
-    return redirect("moderation_queue")
+    notify(
+    challenge.submitted_by,
+    f"Your challenge '{challenge.title}' was {verdict_word} after photo review.",
+    reverse("challenge_detail", args=[challenge.pk])
+)

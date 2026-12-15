@@ -93,21 +93,34 @@ def score_image(path, reported=None, client_point=None, known=(), ai_probability
         score -= PENALTY["near_duplicate"]
         reasons.append("Looks like a reused, resized or re-saved earlier photo")
     # 3. Metadata
+    
+    # 3. Metadata
     tags, gps = read_exif(img)
+
     if not tags and not gps:
         score -= PENALTY["no_exif"]
         reasons.append("No metadata (some apps remove it from genuine photos)")
+
     software = str(tags.get("Software", "")).lower()
+
     if any(name in software for name in EDITORS):
         score -= PENALTY["editor"]
         reasons.append(f"Saved by editing software: {tags.get('Software')}")
-        taken = tags.get("DateTimeOriginal") or tags.get("DateTime")
+
+    taken = tags.get("DateTimeOriginal") or tags.get("DateTime")
+
     if taken:
         try:
-            when = datetime.strptime(str(taken).strip(), "%Y:%m:%d %H:%M:%S")
+            when = datetime.strptime(
+                str(taken).strip(), "%Y:%m:%d %H:%M:%S"
+            )
+
             if datetime.now() - when > timedelta(days=MAX_AGE_DAYS):
                 score -= PENALTY["old_photo"]
-                reasons.append(f"Photo was taken on {when:%d %b %Y}, more than {MAX_AGE_DAYS} daysago")
+                reasons.append(
+                    f"Photo was taken on {when:%d %b %Y}, "
+                    f"more than {MAX_AGE_DAYS} days ago"
+                )
         except ValueError:
             pass
     # 4. Location: photo GPS first, browser GPS as fallback
